@@ -4,11 +4,7 @@ import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import { Phone, Star, Users, BookOpen, Award } from 'lucide-react';
 
-interface HomePageProps {
-  onNavigate: (page: string) => void;
-}
-
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate }) {
   const { t } = useLanguage();
 
   const features = [

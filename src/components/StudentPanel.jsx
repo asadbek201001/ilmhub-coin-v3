@@ -21,9 +21,9 @@ import {
 export function StudentPanel() {
   const { t } = useLanguage();
   const { user, items, buyItem } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'shop' | 'achievements'>('overview');
+  const [activeTab, setActiveTab] = useState('overview');
 
-  const handleBuyItem = (itemId: string) => {
+  const handleBuyItem = (itemId) => {
     const item = items.find(i => i.id === itemId);
     if (!item) return;
 
@@ -40,7 +40,7 @@ export function StudentPanel() {
     }
   };
 
-  const getPerformanceLevel = (coins: number) => {
+  const getPerformanceLevel = (coins) => {
     if (coins >= 50) return { level: 'Excellent', color: 'bg-green-500', badge: 'default' };
     if (coins >= 30) return { level: 'Good', color: 'bg-blue-500', badge: 'secondary' };
     if (coins >= 15) return { level: 'Average', color: 'bg-yellow-500', badge: 'outline' };
@@ -84,7 +84,7 @@ export function StudentPanel() {
     }
   ];
 
-  function Crown({ className }: { className?: string }) {
+  function Crown({ className }) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="m2 20 7-7"/>
@@ -140,7 +140,7 @@ export function StudentPanel() {
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
                   activeTab === tab.id
                     ? 'bg-background text-foreground shadow-sm'
@@ -207,7 +207,7 @@ export function StudentPanel() {
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <span>Current Level: {performance.level}</span>
-                      <Badge variant={performance.badge as any}>{user?.coins || 0} coins</Badge>
+                      <Badge variant={performance.badge}>{user?.coins || 0} coins</Badge>
                     </div>
                     
                     <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">

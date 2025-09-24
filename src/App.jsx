@@ -14,22 +14,11 @@ import { TeacherPanel } from './components/TeacherPanel';
 import { StudentPanel } from './components/StudentPanel';
 import { Toaster } from './components/ui/sonner';
 
-type Page = 
-  | 'home' 
-  | 'about' 
-  | 'features' 
-  | 'contact' 
-  | 'login' 
-  | 'signup'
-  | 'admin-panel'
-  | 'teacher-panel' 
-  | 'student-panel';
-
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
+  const [currentPage, setCurrentPage] = useState('home');
 
-  const handleNavigation = (page: string) => {
-    setCurrentPage(page as Page);
+  const handleNavigation = (page) => {
+    setCurrentPage(page);
   };
 
   const renderPage = () => {

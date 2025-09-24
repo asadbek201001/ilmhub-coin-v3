@@ -17,11 +17,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 
-interface SignupPageProps {
-  onNavigate: (page: string) => void;
-}
-
-export function SignupPage({ onNavigate }: SignupPageProps) {
+export function SignupPage({ onNavigate }) {
   const { t } = useLanguage();
   const { signup } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +33,7 @@ export function SignupPage({ onNavigate }: SignupPageProps) {
     role: ''
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
@@ -85,14 +81,14 @@ export function SignupPage({ onNavigate }: SignupPageProps) {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e) => {
     setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
     }));
   };
 
-  const handleRoleChange = (value: string) => {
+  const handleRoleChange = (value) => {
     setFormData(prev => ({
       ...prev,
       role: value

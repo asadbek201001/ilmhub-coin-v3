@@ -1,74 +1,28 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
-export interface User {
-  id: string;
-  name: string;
-  email?: string;
-  role: 'admin' | 'teacher' | 'student';
-  studentId?: string;
-  coins?: number;
-}
+const AuthContext = createContext(undefined);
 
-export interface Student {
-  id: string;
-  name: string;
-  studentId: string;
-  coins: number;
-}
-
-export interface Teacher {
-  id: string;
-  name: string;
-  email: string;
-}
-
-export interface Item {
-  id: string;
-  name: string;
-  price: number;
-  description?: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  login: (credentials: { email?: string; studentId?: string; password: string }) => Promise<boolean>;
-  logout: () => void;
-  signup: (data: { name: string; email?: string; password: string; role: string }) => Promise<boolean>;
-  
-  // Data management
-  students: Student[];
-  teachers: Teacher[];
-  items: Item[];
-  addStudent: (name: string) => string;
-  addTeacher: (name: string, email: string) => void;
-  addItem: (name: string, price: number, description?: string) => void;
-  giveCoins: (studentId: string, amount: number) => void;
-  buyItem: (itemId: string) => boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [students, setStudents] = useState<Student[]>([
-    { id: '1', name: 'Ahmadjon Karimov', studentId: '1234567890', coins: 50 },
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [students, setStudents] = useState([
+    { id: '1', name: 'Ahmadjon Karimov', studentId: '1234567890', coins: 1000 },
     { id: '2', name: 'Malika Tosheva', studentId: '0987654321', coins: 30 },
   ]);
-  const [teachers, setTeachers] = useState<Teacher[]>([
+  const [teachers, setTeachers] = useState([
     { id: '1', name: 'Ozoda Rahimova', email: 'ozoda@ilhub.uz' },
     { id: '2', name: 'Bobur Alimov', email: 'bobur@ilhub.uz' },
   ]);
-  const [items, setItems] = useState<Item[]>([
+  const [items, setItems] = useState([
     { id: '1', name: 'English Dictionary', price: 20, description: 'Comprehensive English-Uzbek dictionary' },
     { id: '2', name: 'Programming Book', price: 35, description: 'Introduction to Programming' },
     { id: '3', name: 'Math Calculator', price: 15, description: 'Scientific calculator for math courses' },
   ]);
 
-  const generateStudentId = (): string => {
+  const generateStudentId = () => {
     return Math.floor(1000000000 + Math.random() * 9000000000).toString();
   };
 
-  const login = async (credentials: { email?: string; studentId?: string; password: string }): Promise<boolean> => {
+  const login = async (credentials) => {
     // Mock authentication
     if (credentials.email === 'admin@ilhub.uz' && credentials.password === 'admin123') {
       setUser({ id: 'admin', name: 'Admin', email: 'admin@ilhub.uz', role: 'admin' });
@@ -104,13 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const signup = async (data: { name: string; email?: string; password: string; role: string }): Promise<boolean> => {
+  const signup = async (data) => {
     // Mock signup - in real app this would create user in database
-    const newUser: User = {
+    const newUser = {
       id: Date.now().toString(),
       name: data.name,
       email: data.email,
-      role: data.role as 'admin' | 'teacher' | 'student',
+      role: data.role,
     };
 
     if (data.role === 'student') {
@@ -122,9 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
-  const addStudent = (name: string): string => {
+  const addStudent = (name) => {
     const studentId = generateStudentId();
-    const newStudent: Student = {
+    const newStudent = {
       id: Date.now().toString(),
       name,
       studentId,
@@ -134,8 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return studentId;
   };
 
-  const addTeacher = (name: string, email: string) => {
-    const newTeacher: Teacher = {
+  const addTeacher = (name, email) => {
+    const newTeacher = {
       id: Date.now().toString(),
       name,
       email
@@ -143,8 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTeachers(prev => [...prev, newTeacher]);
   };
 
-  const addItem = (name: string, price: number, description?: string) => {
-    const newItem: Item = {
+  const addItem = (name, price, description) => {
+    const newItem = {
       id: Date.now().toString(),
       name,
       price,
@@ -153,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setItems(prev => [...prev, newItem]);
   };
 
-  const giveCoins = (studentId: string, amount: number) => {
+  const giveCoins = (studentId, amount) => {
     setStudents(prev => 
       prev.map(student => 
         student.studentId === studentId 
@@ -168,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const buyItem = (itemId: string): boolean => {
+  const buyItem = (itemId) => {
     if (!user || user.role !== 'student') return false;
     
     const item = items.find(i => i.id === itemId);

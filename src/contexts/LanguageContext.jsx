@@ -1,14 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
-type Language = 'uz' | 'en';
-
-interface LanguageContextType {
-  language: Language;
-  setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
-}
-
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createContext(undefined);
 
 const translations = {
   uz: {
@@ -24,7 +16,7 @@ const translations = {
     'home.title': 'IlHub o\'quv markazi',
     'home.subtitle': 'Ta\'limga zamonaviy yondashuvlar. Ingliz tili, IT, Matematika va eng zamonaviy kurslarimiz bir maydonda o\'rganish imkoniyati. Farzandingiz kelajagini birgalikda ilhubda quramiz!',
     'home.phone': '94 671 50 60',
-    'home.contact_button': 'Ma\'lumat olish',
+    'home.contact_button': 'Ma\'lumot olish',
     'home.register_text': 'Registratsiya uchun',
     'home.call_now': 'hoziroq qo\'ng\'iroq qiling',
     
@@ -161,11 +153,11 @@ const translations = {
   }
 };
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>('en');
+export function LanguageProvider({ children }) {
+  const [language, setLanguage] = useState('en');
 
-  const t = (key: string): string => {
-    return translations[language][key as keyof typeof translations[typeof language]] || key;
+  const t = (key) => {
+    return translations[language][key] || key;
   };
 
   return (

@@ -23,13 +23,13 @@ import {
 export function TeacherPanel() {
   const { t } = useLanguage();
   const { students, addStudent, giveCoins, user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'students' | 'coins'>('overview');
+  const [activeTab, setActiveTab] = useState('overview');
   const [studentForm, setStudentForm] = useState({ name: '' });
   const [coinForm, setCoinForm] = useState({ studentId: '', amount: '' });
   const [showStudentDialog, setShowStudentDialog] = useState(false);
   const [showCoinDialog, setShowCoinDialog] = useState(false);
 
-  const handleAddStudent = (e: React.FormEvent) => {
+  const handleAddStudent = (e) => {
     e.preventDefault();
     if (studentForm.name) {
       const studentId = addStudent(studentForm.name);
@@ -39,7 +39,7 @@ export function TeacherPanel() {
     }
   };
 
-  const handleGiveCoins = (e: React.FormEvent) => {
+  const handleGiveCoins = (e) => {
     e.preventDefault();
     if (coinForm.studentId && coinForm.amount) {
       const amount = parseInt(coinForm.amount);
@@ -84,7 +84,7 @@ export function TeacherPanel() {
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
                   activeTab === tab.id
                     ? 'bg-background text-foreground shadow-sm'

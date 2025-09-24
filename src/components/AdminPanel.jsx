@@ -24,13 +24,13 @@ import {
 export function AdminPanel() {
   const { t } = useLanguage();
   const { teachers, items, students, addTeacher, addItem } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'teachers' | 'items' | 'students'>('overview');
+  const [activeTab, setActiveTab] = useState('overview');
   const [teacherForm, setTeacherForm] = useState({ name: '', email: '' });
   const [itemForm, setItemForm] = useState({ name: '', price: '', description: '' });
   const [showTeacherDialog, setShowTeacherDialog] = useState(false);
   const [showItemDialog, setShowItemDialog] = useState(false);
 
-  const handleAddTeacher = (e: React.FormEvent) => {
+  const handleAddTeacher = (e) => {
     e.preventDefault();
     if (teacherForm.name && teacherForm.email) {
       addTeacher(teacherForm.name, teacherForm.email);
@@ -39,7 +39,7 @@ export function AdminPanel() {
     }
   };
 
-  const handleAddItem = (e: React.FormEvent) => {
+  const handleAddItem = (e) => {
     e.preventDefault();
     if (itemForm.name && itemForm.price) {
       addItem(itemForm.name, parseInt(itemForm.price), itemForm.description);
@@ -75,7 +75,7 @@ export function AdminPanel() {
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
                   activeTab === tab.id
                     ? 'bg-background text-foreground shadow-sm'

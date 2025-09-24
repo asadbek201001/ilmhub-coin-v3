@@ -18,15 +18,11 @@ import {
   Key
 } from 'lucide-react';
 
-interface LoginPageProps {
-  onNavigate: (page: string) => void;
-}
-
-export function LoginPage({ onNavigate }: LoginPageProps) {
+export function LoginPage({ onNavigate }) {
   const { t } = useLanguage();
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-  const [loginType, setLoginType] = useState<'admin' | 'teacher' | 'student'>('student');
+  const [loginType, setLoginType] = useState('student');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
@@ -35,13 +31,13 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
     password: ''
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
-      const credentials: any = {
+      const credentials = {
         password: formData.password
       };
 
@@ -65,7 +61,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e) => {
     setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
@@ -113,7 +109,7 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
               <CardTitle>Select Your Role</CardTitle>
             </CardHeader>
             <CardContent>
-              <Tabs value={loginType} onValueChange={(value: any) => setLoginType(value)} className="mb-6">
+              <Tabs value={loginType} onValueChange={(value) => setLoginType(value)} className="mb-6">
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="student" className="flex items-center gap-1">
                     <GraduationCap className="w-4 h-4" />
