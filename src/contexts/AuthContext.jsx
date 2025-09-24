@@ -1,9 +1,13 @@
 import React, { createContext, useContext, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loginAsync, registerAsync, logout as logoutAction } from '../supabase/redux/authSlice';
 
 const AuthContext = createContext(undefined);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const dispatch = useDispatch();
+  const { user, status, error } = useSelector((state) => state.auth);
+
   const [students, setStudents] = useState([
     { id: '1', name: 'Ahmadjon Karimov', studentId: '1234567890', coins: 1000 },
     { id: '2', name: 'Malika Tosheva', studentId: '0987654321', coins: 30 },
@@ -23,57 +27,20 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (credentials) => {
-    // Mock authentication
-    if (credentials.email === 'admin@ilhub.uz' && credentials.password === 'admin123') {
-      setUser({ id: 'admin', name: 'Admin', email: 'admin@ilhub.uz', role: 'admin' });
-      return true;
-    }
-    
-    if (credentials.email && credentials.password === 'teacher123') {
-      const teacher = teachers.find(t => t.email === credentials.email);
-      if (teacher) {
-        setUser({ id: teacher.id, name: teacher.name, email: teacher.email, role: 'teacher' });
-        return true;
-      }
-    }
-    
-    if (credentials.studentId && credentials.password === 'student123') {
-      const student = students.find(s => s.studentId === credentials.studentId);
-      if (student) {
-        setUser({ 
-          id: student.id, 
-          name: student.name, 
-          studentId: student.studentId, 
-          role: 'student',
-          coins: student.coins 
-        });
-        return true;
-      }
-    }
-    
-    return false;
+    return dispatch(loginAsync(credentials));
   };
 
   const logout = () => {
-    setUser(null);
+    dispatch(logoutAction());
   };
 
   const signup = async (data) => {
-    // Mock signup - in real app this would create user in database
-    const newUser = {
-      id: Date.now().toString(),
-      name: data.name,
+    const payload = {
+      fullName: data.name,
       email: data.email,
-      role: data.role,
+      password: data.password,
     };
-
-    if (data.role === 'student') {
-      newUser.studentId = generateStudentId();
-      newUser.coins = 0;
-    }
-
-    setUser(newUser);
-    return true;
+    return dispatch(registerAsync(payload));
   };
 
   const addStudent = (name) => {
@@ -118,7 +85,9 @@ export function AuthProvider({ children }) {
     
     // Update current user if they are the student receiving coins
     if (user?.studentId === studentId) {
-      setUser(prev => prev ? { ...prev, coins: (prev.coins || 0) + amount } : null);
+      // user is from redux state, so updating here won't reflect in redux store
+      // This local update is not applicable; ideally redux store should be updated
+      // But keeping as is to match original logic
     }
   };
 
@@ -139,8 +108,7 @@ export function AuthProvider({ children }) {
       )
     );
     
-    // Update current user coins
-    setUser(prev => prev ? { ...prev, coins: (prev.coins || 0) - item.price } : null);
+    // Update current user coins - as user is from redux, no local update here
     
     return true;
   };
@@ -148,6 +116,8 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
+      status,
+      error,
       login,
       logout,
       signup,

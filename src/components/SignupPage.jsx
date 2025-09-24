@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useAuth } from '../contexts/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { registerAsync, selectAuth } from '../supabase/redux/authSlice';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -19,65 +20,48 @@ import {
 
 export function SignupPage({ onNavigate }) {
   const { t } = useLanguage();
-  const { signup } = useAuth();
+  const dispatch = useDispatch();
+  const { status, error: authError } = useSelector(selectAuth);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [formData, setFormData] = useState({
-    name: '',
+    fullName: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    role: ''
+    confirmPassword: ''
   });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
     setSuccess('');
 
     // Validation
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
-      setLoading(false);
       return;
     }
 
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters long');
-      setLoading(false);
-      return;
-    }
-
-    if (!formData.role) {
-      setError('Please select a role');
-      setLoading(false);
       return;
     }
 
     try {
-      const success = await signup({
-        name: formData.name,
+      await dispatch(registerAsync({
+        fullName: formData.fullName,
         email: formData.email,
-        password: formData.password,
-        role: formData.role
-      });
+        password: formData.password
+      })).unwrap();
       
-      if (success) {
-        setSuccess('Account created successfully! You can now login.');
-        setTimeout(() => {
-          onNavigate('login');
-        }, 2000);
-      } else {
-        setError('Failed to create account. Please try again.');
-      }
+      setSuccess('Account created successfully! You can now login.');
+      setTimeout(() => {
+        onNavigate('login');
+      }, 2000);
     } catch (err) {
-      setError('An error occurred. Please try again.');
-    } finally {
-      setLoading(false);
+      setError('Failed to create account. Please try again.');
     }
   };
 
@@ -88,12 +72,7 @@ export function SignupPage({ onNavigate }) {
     }));
   };
 
-  const handleRoleChange = (value) => {
-    setFormData(prev => ({
-      ...prev,
-      role: value
-    }));
-  };
+  const loading = status === "loading";
 
   return (
     <div className="min-h-screen pt-20 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-gray-900 dark:to-purple-900">
@@ -116,12 +95,12 @@ export function SignupPage({ onNavigate }) {
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="name">{t('auth.name')} *</Label>
+                  <Label htmlFor="fullName">{t('auth.name')} *</Label>
                   <div className="relative">
                     <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
+                      id="fullName"
+                      name="fullName"
+                      value={formData.fullName}
                       onChange={handleChange}
                       required
                       placeholder="Enter your full name"
@@ -146,20 +125,6 @@ export function SignupPage({ onNavigate }) {
                     />
                     <Mail className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
                   </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="role">{t('auth.role')} *</Label>
-                  <Select value={formData.role} onValueChange={handleRoleChange} required>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="student">{t('auth.student')}</SelectItem>
-                      <SelectItem value="teacher">{t('auth.teacher')}</SelectItem>
-                      <SelectItem value="admin">{t('auth.admin')}</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
 
                 <div>
@@ -213,9 +178,9 @@ export function SignupPage({ onNavigate }) {
                   </div>
                 </div>
 
-                {error && (
+                {(authError || error) && (
                   <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
+                    <AlertDescription>{authError || error}</AlertDescription>
                   </Alert>
                 )}
 
@@ -230,17 +195,6 @@ export function SignupPage({ onNavigate }) {
                   {loading ? 'Creating Account...' : t('auth.signup')}
                 </Button>
               </form>
-
-              <div className="mt-6">
-                <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg">
-                  <h4 className="font-medium mb-2">Role Information:</h4>
-                  <ul className="space-y-1 text-xs">
-                    <li><strong>Student:</strong> Access learning materials, earn coins, shop for rewards</li>
-                    <li><strong>Teacher:</strong> Manage students, distribute coins, track progress</li>
-                    <li><strong>Admin:</strong> Full system access, manage teachers and items</li>
-                  </ul>
-                </div>
-              </div>
 
               <div className="text-center mt-6">
                 <p className="text-sm text-muted-foreground">
